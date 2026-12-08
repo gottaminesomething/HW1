@@ -1,0 +1,699 @@
+diff --git a/inventory.txt b/inventory.txt
+index 316e0de..30a7fab 100644
+--- a/inventory.txt
++++ b/inventory.txt
+@@ -1,7 +1,7 @@
+-hello|test|1
+-Test|ing|50
++Test|ing|1
+ low item|yes|5
+ lowstock2|yes|4
+ 1|1|2
+ truck|vehicle|4
+ car|vehicle|1
++aa|non|1
+diff --git a/itemObject.py b/itemObject.py
+index 00f764f..cc7f5d6 100644
+--- a/itemObject.py
++++ b/itemObject.py
+@@ -1,15 +1,15 @@
+ class item:
+ 
+-    def __init__(self,name, category,quantity):
+-        self.name = name
+-        self.category = category
+-        self.quantity = quantity
+-    def __str__(self):
+-        return f"{self.name}, {self.category}, {self.quantity}"
++	def __init__(self, name, category, quantity):
++		self.name = name
++		self.category = category
++		self.quantity = quantity
+ 
+-inventory = [
+-  #  item("screwdriver","tool", 1), 
+-  #  item("hammer","tool", 2)
+-    ]
++	def __str__(self):
++		return f"{self.name}, {self.category}, {self.quantity}"
+ 
+ 
++inventory = [
++	#  item("screwdriver","tool", 1),
++	#  item("hammer","tool", 2)
++]
+diff --git a/main.py b/main.py
+index 4c9b244..ddff6d2 100644
+--- a/main.py
++++ b/main.py
+@@ -5,6 +5,8 @@ from pathlib import Path
+ inventoryFile = "inventory.txt"
+ 
+ Path(inventoryFile).touch(exist_ok=True)
++
++
+ def save_list_items(inventory, filename=inventoryFile):
+ 
+ 	with open(filename, "w") as f:
+@@ -12,29 +14,38 @@ def save_list_items(inventory, filename=inventoryFile):
+ 		for x in inventory:
+ 			f.write(x.name + "|" + x.category + "|" + str(x.quantity) + "\n")
+ 
++
+ def load_list_items(inventory, filename=inventoryFile):
+ 	with open(filename) as f:
+ 		print("FILE READ")
+ 
+ 		for line in f:
+ 			parts = line.split("|")
+-			inventory.append(io.item(parts[0],parts[1], int(parts[2])))
++			inventory.append(io.item(parts[0], parts[1], int(parts[2])))
++
+ 
+ def search_inventory(inventory, obType, search):
+-	if obType == "1": #name
+-		close_matches = difflib.get_close_matches(search, [item.name for item in inventory])
+-		return(close_matches)
+-	elif obType == "2": #Category
+-		close_matches = difflib.get_close_matches(search, [item.category for item in inventory])
+-		return(close_matches)
+-	elif obType == "3": #Quantity
+-		close_matches = difflib.get_close_matches(search, [str(item.quantity) for item in inventory])
+-		return(close_matches)
++	if obType == "1":  # name
++		close_matches = difflib.get_close_matches(
++			search, [item.name for item in inventory]
++		)
++		return close_matches
++	elif obType == "2":  # Category
++		close_matches = difflib.get_close_matches(
++			search, [item.category for item in inventory]
++		)
++		return close_matches
++	elif obType == "3":  # Quantity
++		close_matches = difflib.get_close_matches(
++			search, [str(item.quantity) for item in inventory]
++		)
++		return close_matches
+ 	else:
+ 		print("Invalid option.")
+ 
++
+ def update_quantity(inventory, changed, newNumber):
+-	
++
+ 	if changed.isdigit():
+ 		changed = int(changed)
+ 	if newNumber.isdigit():
+@@ -45,29 +56,28 @@ def update_quantity(inventory, changed, newNumber):
+ 	if changed < 1 or changed > len(inventory):
+ 		print("That item number does not exist")
+ 		return False
+-	if newNumber < 0:
+-		print("the quantity cant be less than 0")
+-		return False
+ 
+-	inventory[changed - 1].quantity = newNumber 
++	inventory[changed - 1].quantity = newNumber
+ 	return True
+ 
++
+ def remove_item(inventory, rm):
+-		if rm == "back":
+-			print("returning to main menu")
+-			return False
+-		if not rm.isdigit():
+-			print("please enter a valid task number.")
+-			return False
+-		
+-		Irm = int(rm)
+-		if Irm < 1 or Irm > len(inventory):
+-			print("item does not exist.")
+-			return False
+-		
+-		inventory.pop(Irm - 1)
+-		print("task removed successfully.")
+-		return True
++	if rm == "back":
++		print("returning to main menu")
++		return False
++	if not rm.isdigit():
++		print("please enter a valid task number.")
++		return False
++
++	Irm = int(rm)
++	if Irm < 1 or Irm > len(inventory):
++		print("item does not exist.")
++		return False
++
++	inventory.pop(Irm - 1)
++	print("task removed successfully.")
++	return True
++
+ 
+ def inventory_summary(inventory):
+ 	print("Inventory Summary")
+@@ -76,30 +86,31 @@ def inventory_summary(inventory):
+ 	lowStock = 0
+ 	category_dict = {}
+ 	for i in inventory:
+-		total +=  i.quantity
++		total += i.quantity
+ 		if i.quantity < 5:
+ 			lowStock += 1
+ 		if i.category.lower() not in category_dict:
+-			category_dict.update({str(i.category.lower()) : 1})
++			category_dict.update({str(i.category.lower()): 1})
+ 		else:
+ 			category_dict[str(i.category.lower())] += 1
+-	
++
+ 	print("Total quantity: " + str(total))
+ 	print("Low stock items: " + str(lowStock))
+-	print() #for new line
++	print()  # for new line
+ 	for key, value in category_dict.items():
+-		print(key + ":",value)
++		print(key + ":", value)
++
+ 
+ def add_item(inventory, name, category, quantity):
+ 	if name == "":
+ 		return False
+-	elif "|" in name: #find returns -1 if not found (hint for self)
++	elif "|" in name:  # find returns -1 if not found (hint for self)
+ 		return False
+ 
+ 	if category == "":
+ 		return False
+ 	elif "|" in category:
+-			return False
++		return False
+ 
+ 	for i in inventory:
+ 		if name.casefold() in i.name.casefold():
+@@ -107,15 +118,16 @@ def add_item(inventory, name, category, quantity):
+ 
+ 	if quantity.isdigit():
+ 		quantity = int(quantity)
+-	else: return False
++	else:
++		return False
+ 
+ 	if quantity < 0:
+ 		print("the quantity cant be less than 0")
+ 		return False
+-	
++
+ 	inventory.append(io.item(name, category, quantity))
+ 	return True
+-	
++
+ 
+ def menu(inventory):
+ 	load_list_items(inventory)
+@@ -131,15 +143,15 @@ def menu(inventory):
+ 
+ 		choice = input("Choose an option: ")
+ 
+-		if choice == "1": #view inventory
++		if choice == "1":  # view inventory
+ 			if inventory:
+ 				for number, x in enumerate(inventory, start=1):
+ 					print(f"{number}. {x}")
+ 					print("----------------------")
+ 			else:
+ 				print("List is empty")
+-   
+-		elif choice == "2": #add an item
++
++		elif choice == "2":  # add an item
+ 			while True:
+ 				name = input("Item name: ")
+ 				category = input("Item category: ")
+@@ -151,17 +163,17 @@ def menu(inventory):
+ 					break
+ 				else:
+ 					print("Invalid item.")
+-	   
+-		elif choice == "3": #update item quantity
++
++		elif choice == "3":  # update item quantity
+ 			while True:
+ 				changed = input("input item entry number: ")
+ 				newNumber = input("input the new quantity: ")
+ 				if update_quantity(inventory, changed, newNumber):
+ 					break
+ 
+-			save_list_items(inventory)        
+-		
+-		elif choice == "4": #remove an item
++			save_list_items(inventory)
++
++		elif choice == "4":  # remove an item
+ 			while True:
+ 				rm = input("input item entry number or input 'back' to return: ")
+ 				if rm == "back":
+@@ -170,22 +182,21 @@ def menu(inventory):
+ 				if remove_item(inventory, rm):
+ 					break
+ 			save_list_items(inventory)
+-		
+-		elif choice == "5": #search inventory
+-			print("1. Name\n" \
+-				"2. Category\n" \
+-				"3. Quantity")
++
++		elif choice == "5":  # search inventory
++			print("1. Name\n" "2. Category\n" "3. Quantity")
+ 			obType = input("enter the filter(number 1, 2, or 3): ")
+ 			search = input("Search for: ")
+ 			print(search_inventory(inventory, obType, search))
+-		elif choice == "6": #view inventory summary
++		elif choice == "6":  # view inventory summary
+ 			print("----------------------")
+ 			inventory_summary(inventory)
+ 			print("----------------------")
+-		elif choice == "7": #exit
++		elif choice == "7":  # exit
+ 			break
+ 		else:
+ 			print("Invalid option.")
+ 
++
+ if __name__ == "__main__":
+ 	menu(io.inventory)
+diff --git a/test_inventory_manager.py b/test_inventory_manager.py
+index 57ed6f0..d087878 100644
+--- a/test_inventory_manager.py
++++ b/test_inventory_manager.py
+@@ -2,27 +2,30 @@ import pytest
+ from main import *
+ from types import SimpleNamespace as item
+ 
++
+ @pytest.fixture
+ def sample_inventory():
+ 	return [
+ 		item(name="apple", category="fruit", quantity=10),
+ 		item(name="hammer", category="tool", quantity=5),
+ 		item(name="apple", category="fruit", quantity=10),
+-		item(name="orange", category="fruit", quantity=15)
++		item(name="orange", category="fruit", quantity=15),
+ 	]
+ 
++
+ def test_load_inventory_manager_and_as_int(tmp_path):
+ 	# Arrange
+ 	inventory_file = tmp_path / "inventory.txt"
+ 	inventory_file.write_text("apple|fruit|10\nBananna|fruit|5")
+ 	inventory = []
+-	
++
+ 	# Act
+ 	load_list_items(inventory, inventory_file)
+ 
+ 	# Assert
+ 	assert [str(i) for i in inventory] == ["apple, fruit, 10", "Bananna, fruit, 5"]
+ 
++
+ def test_empty_load_list_items(tmp_path):
+ 	inventory_file = tmp_path / "inventory.txt"
+ 	inventory_file.touch()
+@@ -34,18 +37,20 @@ def test_empty_load_list_items(tmp_path):
+ 	# Assert
+ 	assert inventory == []
+ 
++
+ def test_load_list_items_EmptyLine(tmp_path):
+ 	# Arrange
+ 	inventory_file = tmp_path / "inventory.txt"
+ 	inventory_file.write_text("apple|fruit|10\nBananna|fruit|5\n")
+ 	inventory = []
+-	
++
+ 	# Act
+ 	load_list_items(inventory, inventory_file)
+ 
+ 	# Assert
+ 	assert [str(i) for i in inventory] == ["apple, fruit, 10", "Bananna, fruit, 5"]
+ 
++
+ def test_save_multiple_items(tmp_path, sample_inventory):
+ 	# Arrange
+ 
+@@ -60,6 +65,7 @@ def test_save_multiple_items(tmp_path, sample_inventory):
+ 	# Assert
+ 	assert inventory_file.read_text() == expected
+ 
++
+ def test_save_empty_inventory(tmp_path):
+ 	# Arrange
+ 
+@@ -74,6 +80,7 @@ def test_save_empty_inventory(tmp_path):
+ 	# Assert
+ 	assert inventory_file.read_text() == expected
+ 
++
+ def test_save_then_load_inventory(tmp_path, sample_inventory):
+ 	# Arrange
+ 
+@@ -88,33 +95,48 @@ def test_save_then_load_inventory(tmp_path, sample_inventory):
+ 	load_list_items(inventory, inventory_file)
+ 
+ 	# Assert
+-	assert [str(i) for i in inventory] == ["apple, fruit, 10", "hammer, tool, 5", "apple, fruit, 10", "orange, fruit, 15"]
+-
++	assert [str(i) for i in inventory] == [
++		"apple, fruit, 10",
++		"hammer, tool, 5",
++		"apple, fruit, 10",
++		"orange, fruit, 15",
++	]
+ 
+-@pytest.mark.parametrize("obType, search, expected",[
+-	("1", "apple", "apple"),
+-	("2", "tool", "tool"),
+-	("3", "10", "10")
+-], ids=["name", "category", "quantity"])
+ 
++@pytest.mark.parametrize(
++	"obType, search, expected",
++	[("1", "apple", "apple"), ("2", "tool", "tool"), ("3", "10", "10")],
++	ids=["name", "category", "quantity"],
++)
+ def test_search_exact_item(sample_inventory, obType, search, expected):
+ 	# Arrange
+ 	inventory = sample_inventory
+ 	# Act
+ 	result = search_inventory(inventory, obType, search)
+ 
+-
+ 	# Assert
+-	assert expected in result #result_name[0] gets the first(only) element in the list and compares it as a string
+-	
+-
+-@pytest.mark.parametrize("obType, search, expected", [
+-	("1", "app", "apple"),
+-	("1", "Apple", "apple"),
+-	("2", "to", "tool"),
+-	("3", "100", "10"),
+-	("3", "1", "10")
+-], ids=["partial name", "name case", "partial category", "extra digit", "partial quantity"])
++	assert (
++		expected in result
++	)  # result_name[0] gets the first(only) element in the list and compares it as a string
++
++
++@pytest.mark.parametrize(
++	"obType, search, expected",
++	[
++		("1", "app", "apple"),
++		("1", "Apple", "apple"),
++		("2", "to", "tool"),
++		("3", "100", "10"),
++		("3", "1", "10"),
++	],
++	ids=[
++		"partial name",
++		"name case",
++		"partial category",
++		"extra digit",
++		"partial quantity",
++	],
++)
+ def test_search_partial(sample_inventory, obType, search, expected):
+ 	# Act
+ 	result = search_inventory(sample_inventory, obType, search)
+@@ -122,12 +144,16 @@ def test_search_partial(sample_inventory, obType, search, expected):
+ 	# Assert
+ 	assert expected in result
+ 
+-	
+-@pytest.mark.parametrize("obType, search, expected", [
+-	("1", "apple", ["apple", "apple"]),
+-	("2", "fruit", ["fruit", "fruit", "fruit"]),
+-	("3", "10", ["10", "10"])
+-], ids=["duplicate names", "duplicate categories", "duplicate quantities"])
++
++@pytest.mark.parametrize(
++	"obType, search, expected",
++	[
++		("1", "apple", ["apple", "apple"]),
++		("2", "fruit", ["fruit", "fruit", "fruit"]),
++		("3", "10", ["10", "10"]),
++	],
++	ids=["duplicate names", "duplicate categories", "duplicate quantities"],
++)
+ def test_search_duplicates(sample_inventory, obType, search, expected):
+ 	# Act
+ 	result = search_inventory(sample_inventory, obType, search)
+@@ -136,12 +162,16 @@ def test_search_duplicates(sample_inventory, obType, search, expected):
+ 	assert sorted(result) == sorted(expected)
+ 
+ 
+-@pytest.mark.parametrize("obType, search, expected", [
+-	("1", "Spaceship", []),
+-	("1", "grape", ["apple", "apple"]),
+-	("2", "food", []),
+-	("3", "8", [])
+-], ids=["no name match", "fuzzy name", "no category match", "no quantity match"])
++@pytest.mark.parametrize(
++	"obType, search, expected",
++	[
++		("1", "Spaceship", []),
++		("1", "grape", ["apple", "apple"]),
++		("2", "food", []),
++		("3", "8", []),
++	],
++	ids=["no name match", "fuzzy name", "no category match", "no quantity match"],
++)
+ def test_search_no_matching_and_fuzzy(sample_inventory, obType, search, expected):
+ 	# Act
+ 	result = search_inventory(sample_inventory, obType, search)
+@@ -150,11 +180,11 @@ def test_search_no_matching_and_fuzzy(sample_inventory, obType, search, expected
+ 	assert sorted(result) == sorted(expected)
+ 
+ 
+-@pytest.mark.parametrize("obType, search, expected", [
+-	("1", "", []),
+-	("2", "", []),
+-	("3", "", [])
+-], ids=["empty name", "empty category", "empty quantity"])
++@pytest.mark.parametrize(
++	"obType, search, expected",
++	[("1", "", []), ("2", "", []), ("3", "", [])],
++	ids=["empty name", "empty category", "empty quantity"],
++)
+ def test_search_with_whitespace(sample_inventory, obType, search, expected):
+ 	# Act
+ 	result = search_inventory(sample_inventory, obType, search)
+@@ -163,13 +193,12 @@ def test_search_with_whitespace(sample_inventory, obType, search, expected):
+ 	assert result == expected
+ 
+ 
+-
+ def test_remove_item(sample_inventory):
+-	# Arrange	
++	# Arrange
+ 	expected = [
+ 		item(name="hammer", category="tool", quantity=5),
+ 		item(name="apple", category="fruit", quantity=10),
+-		item(name="orange", category="fruit", quantity=15)
++		item(name="orange", category="fruit", quantity=15),
+ 	]
+ 	# Act
+ 	remove_item(sample_inventory, "1")
+@@ -177,12 +206,13 @@ def test_remove_item(sample_inventory):
+ 	# Assert
+ 	assert [str(i) for i in sample_inventory] == [str(i) for i in expected]
+ 
++
+ def test_remove_middle(sample_inventory):
+-	# Arrange	
++	# Arrange
+ 	expected = [
+ 		item(name="apple", category="fruit", quantity=10),
+ 		item(name="apple", category="fruit", quantity=10),
+-		item(name="orange", category="fruit", quantity=15)
++		item(name="orange", category="fruit", quantity=15),
+ 	]
+ 	# Act
+ 	remove_item(sample_inventory, "2")
+@@ -190,57 +220,65 @@ def test_remove_middle(sample_inventory):
+ 	# Assert
+ 	assert [str(i) for i in sample_inventory] == [str(i) for i in expected]
+ 
++
+ def test_remove_zero(sample_inventory):
+ 	# Arrange
+ 	expected = [
+ 		item(name="apple", category="fruit", quantity=10),
+ 		item(name="hammer", category="tool", quantity=5),
+ 		item(name="apple", category="fruit", quantity=10),
+-		item(name="orange", category="fruit", quantity=15)
++		item(name="orange", category="fruit", quantity=15),
+ 	]
+ 	# Act
+ 	remove_item(sample_inventory, "0")
+ 	# Assert
+ 	assert [str(i) for i in sample_inventory] == [str(i) for i in expected]
+ 
++
+ def test_remove_negative(sample_inventory):
+ 	# Arrange
+ 	expected = [
+ 		item(name="apple", category="fruit", quantity=10),
+ 		item(name="hammer", category="tool", quantity=5),
+ 		item(name="apple", category="fruit", quantity=10),
+-		item(name="orange", category="fruit", quantity=15)
++		item(name="orange", category="fruit", quantity=15),
+ 	]
+ 	# Act
+ 	remove_item(sample_inventory, "-1")
+ 	# Assert
+ 	assert [str(i) for i in sample_inventory] == [str(i) for i in expected]
+ 
++
+ def test_remove_greater_than_list(sample_inventory):
+ 	# Arrange
+ 	expected = [
+ 		item(name="apple", category="fruit", quantity=10),
+ 		item(name="hammer", category="tool", quantity=5),
+ 		item(name="apple", category="fruit", quantity=10),
+-		item(name="orange", category="fruit", quantity=15)
++		item(name="orange", category="fruit", quantity=15),
+ 	]
+ 	# Act
+ 	remove_item(sample_inventory, "100")
+ 	# Assert
+ 	assert [str(i) for i in sample_inventory] == [str(i) for i in expected]
+ 
+-@pytest.mark.parametrize("changed, newNumber, expected", [
+-	("1", "5", 5), #valid item
+-	("2", "0", 0), #valid item at 0
+-	("0", "1", 0), #invalid item
+-	("1", "-1", 10) #invalid quantity
+-], ids=["valid quantity", "zero quantity", "invalid item", "negative quantity"])
++
++@pytest.mark.parametrize(
++	"changed, newNumber, expected",
++	[
++		("1", "5", 5),  # valid item
++		("2", "0", 0),  # valid item at 0
++		("0", "1", 0),  # invalid item
++		("1", "-1", 10),  # invalid quantity
++	],
++	ids=["valid quantity", "zero quantity", "invalid item", "negative quantity"],
++)
+ def test_update_quantity(sample_inventory, changed, newNumber, expected):
+-		# Act
++	# Act
+ 	result = update_quantity(sample_inventory, changed, newNumber)
+ 
+ 	# Assert
+-	if changed =="0":
++	if changed == "0":
+ 		assert result is False
+ 	elif int(newNumber) < 0:
+ 		assert result is False
+@@ -248,35 +286,43 @@ def test_update_quantity(sample_inventory, changed, newNumber, expected):
+ 	else:
+ 		assert sample_inventory[int(changed) - 1].quantity == expected
+ 
++
+ def test_update_unrelated(sample_inventory):
+ 	# Arrange
+ 	expected = [
+ 		item(name="apple", category="fruit", quantity=5),
+ 		item(name="hammer", category="tool", quantity=5),
+ 		item(name="apple", category="fruit", quantity=10),
+-		item(name="orange", category="fruit", quantity=15)
++		item(name="orange", category="fruit", quantity=15),
+ 	]
+ 	# Act
+ 	update_quantity(sample_inventory, "1", "5")
+ 	# Assert
+ 	assert expected == sample_inventory
+ 
+-@pytest.mark.parametrize("Name, Category, Quantity, expected", [
+-	("Truck", "Vehicle", "5", 1), #valid   should add
+-	("","empty","1", 0), #empty item name #should not add
+-	("empty","","1", 0), #empty category #should not add
+-	("The |world", "Space", "1", 0), #with | in name #should not add
+-	("The world", "Space|", "1", 0), #with | in category #should not add
+-	("The world", "Space", "-1", 0), #negative quantity #should not add
+-	("apple", "fruit", "1", 0), #duplicate #should not add
+-	("Apple", "Fruit", "50", 0), #duplicate with different case #should not add
+-
+-], ids=[
+-	"valid","empty name", "empty category", "| in name", "| in category", 
+-	"negative quantity", "duplicate item", "duplicate with different case"
+-]
+-
+ 
++@pytest.mark.parametrize(
++	"Name, Category, Quantity, expected",
++	[
++		("Truck", "Vehicle", "5", 1),  # valid   should add
++		("", "empty", "1", 0),  # empty item name #should not add
++		("empty", "", "1", 0),  # empty category #should not add
++		("The |world", "Space", "1", 0),  # with | in name #should not add
++		("The world", "Space|", "1", 0),  # with | in category #should not add
++		("The world", "Space", "-1", 0),  # negative quantity #should not add
++		("apple", "fruit", "1", 0),  # duplicate #should not add
++		("Apple", "Fruit", "50", 0),  # duplicate with different case #should not add
++	],
++	ids=[
++		"valid",
++		"empty name",
++		"empty category",
++		"| in name",
++		"| in category",
++		"negative quantity",
++		"duplicate item",
++		"duplicate with different case",
++	],
+ )
+ def test_add_item(sample_inventory, Name, Category, Quantity, expected):
+ 	# Arrange
+@@ -285,13 +331,15 @@ def test_add_item(sample_inventory, Name, Category, Quantity, expected):
+ 		expected1.append(item(name="Truck", category="Vehicle", quantity=5))
+ 	# Act
+ 	add_item(sample_inventory, Name, Category, Quantity)
+-	
++
+ 	# Assert
+-	assert [(i.name, i.category, i.quantity) for i in sample_inventory] == [(i.name, i.category, i.quantity) for i in expected1]\
++	assert [(i.name, i.category, i.quantity) for i in sample_inventory] == [
++		(i.name, i.category, i.quantity) for i in expected1
++	]
+ 
+ 
+-#tests number of unique items, total quantity, num of low stock, category counts, ignores capitalization
+-#an quantity of 5 and 4 are tested to make sure low stock counts
++# tests number of unique items, total quantity, num of low stock, category counts, ignores capitalization
++# an quantity of 5 and 4 are tested to make sure low stock counts
+ def test_inventory_Summary(sample_inventory, capsys):
+ 	# Arrange
+ 	sample_inventory.append(item(name="Truck", category="Vehicle", quantity=1))
+@@ -307,7 +355,8 @@ def test_inventory_Summary(sample_inventory, capsys):
+ 	assert "vehicle: 1" in output
+ 	assert "Vehicle: 1" not in output
+ 
+-#tests empty inventory
++
++# tests empty inventory
+ def test_empty_inventory_summary(capsys):
+ 	# Arrange
+ 	empty_inventory = []
+@@ -317,6 +366,4 @@ def test_empty_inventory_summary(capsys):
+ 	# Assert
+ 	assert "Unique items: 0" in output
+ 	assert "Total quantity: 0" in output
+-	assert "Low stock items: 0" in output
+-	
+-	
+\ No newline at end of file
++	assert "Low stock items: 0" in output
+\ No newline at end of file
